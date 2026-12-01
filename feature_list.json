@@ -1,6 +1,14 @@
 {
   "features": [
     {
+      "id": "feat-021",
+      "name": "Dependabot glob alerts 47 and 48",
+      "description": "Patch glob cancellation and ignore-pattern denial-of-service advisories while preserving legacy glob consumers and Expo SDK 54 behavior.",
+      "dependencies": [],
+      "status": "done",
+      "evidence": "2026-12-01: authenticated alert details verified; scoped override resolves glob 14.0.7 beyond both affected ranges and preserves legacy glob 7. Clean npm ci/postinstall, TypeScript, 123 unit tests including four security/consumer regressions, native config introspection, web/iOS/Android exports, and local browser suite (7 passed / 5 online-auth skips) passed. Default-branch merge/GitHub analysis still required for alert closure; separate minimatch advisory remains. See progress.md."
+    },
+    {
       "id": "feat-020",
       "name": "Site-wide ambient audio",
       "description": "Optional white noise, brown noise, and licensed lo-fi with persistent navigation playback, manual start/resume, saved preferences, and foreground-only audio.",
