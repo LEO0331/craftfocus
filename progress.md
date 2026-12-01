@@ -2,9 +2,24 @@
 
 ## Current State
 
-**Last Updated:** 2026-11-25 Asia/Taipei
+**Last Updated:** 2026-12-01 Asia/Taipei
 **Active Feature:** none
-**Last Completed Feature:** feat-019 - Security audit follow-up
+**Last Completed Feature:** feat-020 - Site-wide ambient audio
+
+## 2026-12-01 Site-wide ambient audio (feat-020)
+
+- Added a root-mounted, optional player with English/Traditional Chinese controls, white noise, brown noise, and the CC0 recording **Lofi Hip Hop Loop** by omfgdude (file metadata Taylor Harris).
+- Sound starts only after Play, survives route changes, pauses on hidden/pagehide/native AppState, and stays paused after return. Saved sound/volume never restore playback. Resume preserves the current track position.
+- Web uses the browser media element for play-rejection/media-error handling; native uses SDK-compatible expo-audio. Canceled/stale setup cannot start sound later. Failed/stalled playback offers Retry.
+- Original synthesized noise and the complete compressed lo-fi recording total 1.22 MiB. Source/license declarations, download date, conversion notes, and hashes are in `assets/audio/license-evidence.json` and `docs/AUDIO_CREDITS.md`.
+- Audio loads only on Play. MP3s bypass service-worker caching; exported URLs retain `/craftfocus`. Native configuration removes microphone recording permission. Focus, rewards, auth, and database behavior are unchanged.
+- Baseline: TypeScript and 107 existing tests passed. Integration: TypeScript, 119 tests (30 files), local-mode 21-route web export, and iOS/Android exports passed. Native config introspection confirms no iOS microphone usage description and an Android RECORD_AUDIO removal directive.
+- Full local browser verification: `EXPO_PUBLIC_DATA_MODE=local PORT=4199 npm run test:e2e` passed (7 passed / 5 online-auth skips). Real MP3 checks cover all three sounds, lazy loading, one player, advancing playback time, navigation continuity, pause/resume at the same position, saved volume/selection with silent reload, and failed-download retry. Desktop 1280px and supported mobile 360px screenshots passed visual review; native toolbar safe-area padding and sound-choice radio semantics were added in review.
+- Sandbox-created preview servers were unreachable from elevated Chromium. Running the test runner and its server elevated resolved the environment issue. Focused browser tests also passed (2/2). No Lighthouse or database checks were rerun: this change is an opt-in frontend player, and the existing database/reward logic is untouched.
+- Verification follows `init.sh`'s commands individually on Windows. An early web export ran before the new component existed and failed resolution; the complete integrated export subsequently passed. A canceled concurrent test export cleared `dist`; the lead rebuilt it before browser checks.
+- Limits: physical iOS/Android listening and Safari verification remain unavailable. MP3 loop gaps can vary by platform. No offline-download support or live Supabase verification is required for this frontend-only feature.
+- Outside-scope finding: `app/+html.tsx` already enforces a 360px minimum width on body/root, causing horizontal clipping at 320px. Audio layout is verified at the supported 360px minimum; a global narrow-screen fix is deferred.
+- Pre-existing deployment-recovery edits in `feature_list.json` and `progress.md` are preserved and excluded from this feature commit.
 
 ## 2026-11-25 Security audit follow-up
 

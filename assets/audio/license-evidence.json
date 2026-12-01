@@ -1,0 +1,33 @@
+{
+  "checkedOn": "2026-12-01",
+  "track": {
+    "title": "Lofi Hip Hop Loop",
+    "creator": "omfgdude (file artist metadata: Taylor Harris)",
+    "sourcePage": "https://opengameart.org/content/lofi-hip-hop-loop",
+    "download": "https://opengameart.org/sites/default/files/LofiLoop_1.ogg",
+    "offeredLicense": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseDeclarationHtml": "<div class='license-name'>CC0</div>",
+    "originalSha256": "e57ba821d4db8d66783ca984a2778ec68d1439e862239ec36407344ef3bd1eab",
+    "originalBytes": 1430666,
+    "modifications": "Converted original mono OGG to 22050 Hz 64 kbps MP3; normalized toward -23 LUFS with -3 dB true-peak target; added 25 ms edge fades.",
+    "outputSha256": "0a7abe1889ffc29d131b46a2df63f3966c77cadefa8352e0d379c416f1cdbcac"
+  },
+  "citedInspiration": {
+    "title": "5 Chiptunes (Action)",
+    "creator": "SubspaceAudio / Juhani Junkala",
+    "sourcePage": "https://opengameart.org/content/5-chiptunes-action",
+    "offeredLicense": "CC0 1.0 Universal",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "licenseDeclarationHtml": "<div class='license-name'>CC0</div>",
+    "relationship": "The lo-fi creator cites level 3 as inspiration. This page's CC0 declaration was also checked."
+  },
+  "noise": {
+    "creator": "CraftFocus",
+    "origin": "Original deterministic synthesis; no third-party recordings or samples.",
+    "generator": "generate-noise.py",
+    "format": "16-second mono 22050 Hz 64 kbps MP3 loops",
+    "whiteSha256": "8bc03176a7f8ba27d88ca87426565ddf418376e13a46697183ddda96fd4ad17a",
+    "brownSha256": "8302fda2fd34cc9a9f78ea9ee0734b96ff9fbc69caeb06984f342e1297750f53"
+  }
+}
