@@ -53,6 +53,17 @@ In Supabase Mode, the login screen includes a lightweight animated preview of th
 
 ## Quick Tour
 
+### Ambient sound
+
+Use the **Sound** control to play white noise, brown noise, or lo-fi music while
+browsing. Playback starts only after pressing Play and continues between screens.
+Switching tabs or apps pauses sound; press Play to resume when you return.
+The app remembers the selected sound and volume, but new visits start silent.
+Audio loads on demand and is independent of focus timers and rewards.
+
+The included recordings are self-hosted. See [Audio credits](docs/AUDIO_CREDITS.md)
+for sources, licenses, and attribution. Offline audio downloads are not included.
+
 | Login | Home |
 |---|---|
 | ![Login](./docs/e2e/01-login.png) | ![Home](./docs/e2e/02-home.png) |

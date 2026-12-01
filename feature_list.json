@@ -1,6 +1,14 @@
 {
   "features": [
     {
+      "id": "feat-020",
+      "name": "Site-wide ambient audio",
+      "description": "Optional white noise, brown noise, and licensed lo-fi with persistent navigation playback, manual start/resume, saved preferences, and foreground-only audio.",
+      "dependencies": [],
+      "status": "done",
+      "evidence": "2026-12-01: site-wide opt-in audio with original noise and a CC0 lo-fi recording; source/license evidence and visible credits included. TypeScript, 119 unit tests, 21-route web export, iOS/Android exports, and real-media browser checks passed; full local browser suite 7 passed / 5 online-auth skips. Desktop/360px visual QA passed. Physical native listening and Safari remain unverified. See progress.md."
+    },
+    {
       "id": "feat-019",
       "name": "Security audit follow-up",
       "description": "Harden admin RPC privileges, listing and comment writes, Storage quotas and image privacy, account deletion, and CI permissions.",

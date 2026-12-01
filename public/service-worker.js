@@ -59,6 +59,9 @@ function shouldBypass(requestUrl, request) {
   if (requestUrl.origin !== self.location.origin) return true;
 
   const path = requestUrl.pathname;
+  // Audio is opt-in and streamed by the player. Leave range requests and
+  // offline failures to the browser instead of caching partial media files.
+  if (/\.mp3$/i.test(path)) return true;
   if (path.includes('/rest/v1/') || path.includes('/auth/v1/') || path.includes('/storage/v1/')) {
     return true;
   }

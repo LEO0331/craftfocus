@@ -2,10 +2,17 @@
 
 ## Current Objective
 
-- Goal: ship the security audit follow-up as feat-019.
-- Branch: `codex/security-audit-fixes`, based on main `261af12`. GitHub Pages and Lighthouse exports use local mode. Native bundles and explicit online web builds use Supabase.
+- Goal: implement, verify, commit, and push site-wide ambient audio as feat-020.
+- Branch: `codex/ambient-audio`, based on existing security follow-up commit `49b329f`. GitHub Pages and Lighthouse exports use local mode. Native bundles and explicit online web builds use Supabase.
 - Gameplay saves to `craftfocus-local-demo` IndexedDB. Profile provides versioned JSON backup, restore, and reset. See the latest entry in `progress.md` for verification.
 - Deployment and rollback steps are in `README.md` and `docs/SUPABASE_DEPLOYMENT_RECOVERY.md`. The inactive Supabase project is outside this change.
+
+## Ambient Audio (2026-12-01)
+
+- One root-mounted player provides white noise, brown noise, and a self-hosted CC0 lo-fi track. New visits stay silent. Internal navigation keeps playback; leaving the tab/app pauses it until Play is pressed again. Volume and selection persist separately from focus progress.
+- `hooks/useAmbientAudio.ts` owns browser/native playback, interruption handling, and retry/race protection; `components/AmbientAudioPlayer.tsx` owns the bilingual controls and credits. Assets and provenance are in `assets/audio/` and `docs/AUDIO_CREDITS.md`.
+- TypeScript, native exports, 119 unit tests, 21-route web export, and the full local browser suite (7 passed / 5 online-auth skips) pass. Real playback and desktop/360px layout were verified; physical-device listening and Safari remain unverified.
+- Existing deployment-recovery edits in `feature_list.json` and `progress.md` predate this work and must remain uncommitted after this feature commit.
 
 ## Security Follow-up (2026-11-25)
 

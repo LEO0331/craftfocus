@@ -20,6 +20,7 @@ const contentTypes = {
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.ttf': 'font/ttf',
+  '.mp3': 'audio/mpeg',
 };
 
 export function resolvePath(requestPath) {

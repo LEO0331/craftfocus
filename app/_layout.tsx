@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { AppLoading } from '@/components/AppLoading';
+import { AmbientAudioPlayer } from '@/components/AmbientAudioPlayer';
 import { theme } from '@/constants/theme';
 import { AuthProvider, RequireAuth } from '@/hooks/useAuth';
 import { I18nProvider, useI18n } from '@/hooks/useI18n';
@@ -91,6 +92,7 @@ function RootNav() {
           <Text style={styles.bannerText}>{t('root.configError')}</Text>
         </View>
       ) : null}
+      <AmbientAudioPlayer />
       <View style={styles.content} accessibilityLabel="Main application content">
         <RequireAuth>
           <Stack screenOptions={{ headerTitleAlign: 'center' }}>

@@ -86,6 +86,23 @@ remain governed by the Supabase database and RPCs.
 - Supabase hosted backend (free tier constraints).
 - PWA layer is a secondary channel. Cached routes use IndexedDB for local demo data. Supabase data actions require a connection.
 
+### Ambient audio
+
+The root layout mounts one ambient player outside route screens. Selection and
+volume live in AsyncStorage under `craftfocus.audio.preferences`; playback state
+is never restored. Sound requires Play, survives internal navigation, pauses on
+web visibility/pagehide or native AppState changes, and requires Play after return.
+The player never starts, stops, or awards a focus session.
+
+Web uses an HTML audio element so rejected play promises and media errors can be
+shown with Retry. Native uses the SDK-compatible `expo-audio` player without
+recording permissions or background playback. Bundled assets resolve through
+Expo's asset system, preserving `/craftfocus`. Only a selected sound is loaded
+after Play. MP3 requests bypass the service worker, avoiding partial-response
+caching; offline audio downloads are outside the first release.
+
+Audio source and license evidence are recorded in [Audio credits](AUDIO_CREDITS.md).
+
 ---
 
 ## 2) Why This Architecture vs Alternatives (Decision + Trade-off)
