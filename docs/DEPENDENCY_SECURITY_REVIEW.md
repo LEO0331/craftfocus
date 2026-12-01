@@ -1,5 +1,40 @@
 # Dependency security review — 2026-11-02
 
+## 2026-12-01: Dependabot alerts 47 and 48
+
+Both requested alerts were read through GitHub's authenticated Dependabot API:
+
+- [Alert 47](https://github.com/LEO0331/craftfocus/security/dependabot/47):
+  [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
+  canceled traversal continuing filesystem work. The 13.x fix is 13.0.7.
+- [Alert 48](https://github.com/LEO0331/craftfocus/security/dependabot/48):
+  [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c),
+  missing ignore-pattern expansion limits. Affected versions include 13.0.7;
+  the first fixed release is 14.0.6.
+
+The scoped override `glob@^13.0.0: ^14.0.6` resolves to **14.0.7** in the
+lockfile. It upgrades the modern consumers in Expo config, config plugins,
+CLI, fingerprinting, and Metro. Their named sync/async/stream exports remain
+available. Legacy glob 7 stays in React Native, codegen, rimraf, and test-exclude,
+preserving their callable/callback API. The Expo SDK remains 54.
+
+Glob 14 introduces minimatch 11 and path-scurry 3 for its own implementation;
+Node 20 CI supports their engine requirements. The enforced pattern budgets may
+reject oversized patterns that older versions accepted. Tests cover cancellation,
+ignore limits, and the installed toolchain's consumer APIs before release.
+
+After the update, live npm audit no longer reports glob. Four moderate affected
+dependency nodes remain, all propagating from the separate minimatch advisory
+in Expo CLI's 9.x and fingerprint's 10.x dependencies. Those direct consumers
+are outside these two glob alerts and are retained pending a separate compatible
+update. The historical findings below describe the earlier review, not current
+advisory counts or the current glob-fix decision.
+
+Validation and remaining limits are recorded in the December 1 feat-021 entry
+in `progress.md`. GitHub alert closure requires the fixed lockfile to reach the
+default branch and dependency analysis to complete; pushing a feature branch
+does not establish that either alert has closed.
+
 Scope: dependencies installed by CraftFocus, including its active Expo/React
 Native build tools and Vitest test tools. The worktree was clean before review.
 The authenticated Dependabot page could not be read: the connector has no alert

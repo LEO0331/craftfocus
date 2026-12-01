@@ -4,7 +4,17 @@
 
 **Last Updated:** 2026-12-01 Asia/Taipei
 **Active Feature:** none
-**Last Completed Feature:** feat-020 - Site-wide ambient audio
+**Last Completed Feature:** feat-021 - Dependabot glob alerts 47 and 48
+
+## 2026-12-01 Dependabot glob alerts 47 and 48 (feat-021)
+
+- Read both exact alerts through the authenticated GitHub Dependabot API using the repository's existing credential helper (credential stayed in memory). Alert 47 is GHSA-3g3m-2fjr-6pw4; alert 48 is GHSA-qxr8-q827-836c. Both were open on the default branch during inspection.
+- Added only `glob@^13.0.0: ^14.0.6` to npm overrides. The lockfile installs glob 14.0.7 for Expo's modern consumers, beyond both vulnerable ranges. Legacy glob 7.2.3 consumers keep their callable/callback APIs. Expo SDK, native package versions, app, database, and reward behavior are unchanged.
+- Added four bounded subprocess regressions: canceled traversal stops reading, amplified ignore patterns receive the pattern expansion budget, real Expo CLI first-match/async helpers still work, and Metro package discovery ignores vendor/invalid packages. The legacy callback consumer is covered too.
+- Clean `npm ci` including existing postinstall compatibility patches passed. TypeScript and 31 unit files / 123 tests passed. `EXPO_PUBLIC_DATA_MODE=local PORT=4200 npm run test:e2e` passed its 21-route export and browser suite (7 passed / 5 online-auth skips). Expo native config introspection and iOS/Android exports passed. Native bundle hashes match the prior audio export, consistent with this build-tool-only update.
+- Live npm audit no longer reports glob. Four moderate affected dependency nodes remain, propagating from the separate minimatch advisory in Expo CLI/fingerprint. No high/critical findings. These separate direct minimatch consumers are outside the requested two-alert fix.
+- GitHub's alert 48 had just been published and was absent from the first npm audit response, so verification also checks its exact GitHub vulnerable range. The current glob version is beyond 14.0.5. Neither alert was manually dismissed; default-branch merge and subsequent GitHub analysis are needed for closure.
+- Physical-device, authenticated Supabase, Lighthouse, and database checks were skipped because no native application logic, backend, or UI changed. Generated exports/audit files are removed before commit. Pre-existing feat-012 recovery edits remain excluded.
 
 ## 2026-12-01 Site-wide ambient audio (feat-020)
 

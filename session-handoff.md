@@ -2,10 +2,17 @@
 
 ## Current Objective
 
-- Goal: implement, verify, commit, and push site-wide ambient audio as feat-020.
-- Branch: `codex/ambient-audio`, based on existing security follow-up commit `49b329f`. GitHub Pages and Lighthouse exports use local mode. Native bundles and explicit online web builds use Supabase.
+- Goal: fix Dependabot glob alerts 47 and 48 as feat-021, preserving Expo SDK 54.
+- Branch: `codex/dependabot-glob-fixes`, based on ambient audio commit `5f63891` (already included in main via PR 16). GitHub Pages and Lighthouse exports use local mode. Native bundles and explicit online web builds use Supabase.
 - Gameplay saves to `craftfocus-local-demo` IndexedDB. Profile provides versioned JSON backup, restore, and reset. See the latest entry in `progress.md` for verification.
 - Deployment and rollback steps are in `README.md` and `docs/SUPABASE_DEPLOYMENT_RECOVERY.md`. The inactive Supabase project is outside this change.
+
+## Dependabot Glob Fixes (2026-12-01)
+
+- Scoped override upgrades only glob consumers requesting ^13 to patched glob 14.0.7; legacy glob 7 remains unchanged. Both requested alert ranges exclude 14.0.7.
+- Clean install, postinstall patches, TypeScript, 123 tests, native config introspection, and local web export/browser tests pass. See `progress.md` for native export evidence and limits.
+- Four moderate audit nodes remain from the separate minimatch advisory in Expo CLI/fingerprint. The requested glob alerts must close through a default-branch merge and GitHub dependency analysis; do not dismiss them manually.
+- Preserve the pre-existing feat-012 recovery edits in `feature_list.json` and `progress.md` outside this commit.
 
 ## Ambient Audio (2026-12-01)
 
