@@ -45,11 +45,14 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Verify patched Expo CLI tar compatibility
+        run: node tools/verify-tar-compatibility.cjs
 
       - name: Typecheck
         run: npx tsc --noEmit
@@ -107,7 +110,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Setup Pages
