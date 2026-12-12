@@ -123,4 +123,36 @@ describe('glob security updates and consumer compatibility', () => {
     `, directory);
     expect(result).toEqual(['packages/valid/package.json']);
   });
+  it('resolves every legacy consumer to the patched glob and preserves actual consumer APIs', () => {
+    const result = probe(`
+      const { createRequire } = require('node:module');
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const root = process.argv[1];
+      const consumers = ['react-native', '@react-native/codegen', 'rimraf', 'test-exclude'];
+      const resolutions = consumers.map(name => {
+        const localRequire = createRequire(require.resolve(name + '/package.json'));
+        return { version: localRequire('glob/package.json').version, same: localRequire.resolve('glob') === require.resolve('glob') };
+      });
+      const TestExclude = require('test-exclude');
+      const filter = new TestExclude({ cwd: root, include: ['keep/**'], exclude: [], extension: ['.ts'] });
+      const rimraf = require('rimraf');
+      const disposable = fs.mkdtempSync(path.join(root, 'rimraf-'));
+      (async () => {
+        try {
+          fs.writeFileSync(path.join(disposable, 'async.tmp'), '');
+          fs.writeFileSync(path.join(disposable, 'sync.tmp'), '');
+          fs.writeFileSync(path.join(disposable, 'keep.txt'), '');
+          await new Promise((resolve, reject) => rimraf(path.join(disposable, 'async.*'), error => error ? reject(error) : resolve()));
+          rimraf.sync(path.join(disposable, 'sync.*'));
+          console.log(JSON.stringify({ resolutions, sync: filter.globSync().sort(), async: (await filter.glob()).sort(), remaining: fs.readdirSync(disposable) }));
+        } finally { fs.rmSync(disposable, { recursive: true, force: true }); }
+      })().catch(error => { console.error(error); process.exitCode = 1; });
+    `, directory);
+    expect(result.resolutions).toEqual(Array.from({ length: 4 }, () => ({ version: '14.0.7', same: true })));
+    expect(result.sync).toEqual(['keep/entry.ts', 'keep/nested/other.ts']);
+    expect(result.async).toEqual(result.sync);
+    expect(result.remaining).toEqual(['keep.txt']);
+  });
+
 });
