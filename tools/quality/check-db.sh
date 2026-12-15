@@ -7,6 +7,8 @@ psql -v ON_ERROR_STOP=1 -f tests/database/bootstrap.sql
 for migration in supabase/migrations/*.sql; do
   psql -v ON_ERROR_STOP=1 -f "$migration"
 done
-for test in review_regressions review_storage_quota account_deletion review_concurrency; do
+for test in review_regressions review_storage_quota account_deletion review_concurrency api_contract; do
   psql -v ON_ERROR_STOP=1 -f "tests/database/$test.sql"
 done
+
+CRAFTFOCUS_DB_CONTRACT=1 npm test -- tests/unit/economyDifferential.test.ts

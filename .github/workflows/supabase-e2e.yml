@@ -1,0 +1,41 @@
+name: Isolated Supabase online E2E
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  online:
+    # Configure this environment with a disposable staging project, never production.
+    environment: craftfocus-e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      EXPO_PUBLIC_DATA_MODE: online
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+    steps:
+      - name: Require explicit staging authorization
+        env:
+          STAGING_ALLOWED: ${{ vars.CRAFTFOCUS_E2E_DISPOSABLE }}
+        run: |
+          set -eu
+          test "$STAGING_ALLOWED" = true
+          test -n "$EXPO_PUBLIC_SUPABASE_URL"
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY"
+          test -n "$E2E_EMAIL"
+          test -n "$E2E_PASSWORD"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- tests/e2e/user-flow.spec.ts tests/e2e/v22-flow.spec.ts

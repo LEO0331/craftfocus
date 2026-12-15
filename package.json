@@ -26,7 +26,7 @@
     "quality:format": "node tools/quality/node_modules/prettier/bin/prettier.cjs --check tools/quality/package.json",
     "quality:deps": "tools/quality/node_modules/.bin/depcruise --config tools/quality/dependency-cruiser.cjs app components hooks lib constants types",
     "quality:dead": "tools/quality/node_modules/.bin/knip --config tools/quality/knip.json --no-progress",
-    "quality:property": "vitest run --config tools/quality/vitest.config.ts",
+    "quality:property": "vitest run --config tools/quality/vitest.config.mjs",
     "quality:mutation": "tools/quality/node_modules/.bin/stryker run tools/quality/stryker.config.mjs",
     "quality:visual": "playwright test tests/e2e/visual-regression.spec.ts"
   },

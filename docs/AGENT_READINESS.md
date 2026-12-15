@@ -5,3 +5,15 @@ The existing locked application dependency graph remains unchanged. Supplemental
 Branch protection must be configured in GitHub Settings > Rules > Rulesets (target main, require PR and the quality check, block deletion and force pushes). The connector does not expose an administration write action.
 
 Run npm run verify:fast for typecheck, architecture, docs and coverage. Run npm run check:db only against a fresh disposable local database; it bootstraps fixtures and applies migrations. init.sh explicitly reports omitted database verification.
+
+## Additional tools and verification
+
+- npm run quality:install; npm run quality:lint; npm run quality:format; npm run quality:deps; npm run quality:dead
+- npm run quality:property runs fast-check with a replayable seed (CRAFTFOCUS_FUZZ_SEED). The normal test suite also includes a seeded economy model. Database verification executes a differential test using a fresh rollback-only PostgreSQL fixture; only shared completed-session and official-claim behavior is compared.
+- npm run quality:mutation runs targeted Stryker command-runner mutation tests. Establish a measured baseline before setting a nonzero mutation gate.
+- Advanced engineering checks workflow runs supplemental tools; dead-code output is initially diagnostic. Download the generated tooling lockfile artifact, review and commit it, then switch the installation command to npm ci --prefix tools/quality.
+- Visual: manually run Advanced engineering checks with generate_visual_baseline=true, inspect and commit the platform-specific screenshot from the artifact, then run comparison. No golden image has been fabricated.
+- Online E2E: configure GitHub environment craftfocus-e2e with a disposable staging Supabase project (E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY, E2E_EMAIL, E2E_PASSWORD secrets; CRAFTFOCUS_E2E_DISPOSABLE=true variable). Run the isolated workflow manually. Do not use production accounts.
+- Schema contract: SQL checks run in CI. To compare generated RPC argument names, use a configured local Supabase CLI, generate types with `supabase gen types typescript --local > /tmp/craftfocus-generated.ts`, then run `node tools/quality/check-schema-types.mjs /tmp/craftfocus-generated.ts`. The legacy overloaded RPC may require removing the retired overload from the generated contract after review; this check intentionally fails on ambiguous generated signatures.
+- Lighthouse budgets are initial conservative floors, not measured SLAs. Review actual CI results before making them required merge gates.
+- Formal methods evaluation: focus session safety is a good bounded model candidate; use TLC on the sample model under formal/. This is a specification of the protocol, not proof of the application. Property and real concurrency tests remain the priority.
