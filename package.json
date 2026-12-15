@@ -14,7 +14,21 @@
     "e2e:serve": "npm run e2e:build && node tools/e2e/static-server.mjs",
     "test:e2e": "playwright test",
     "verify:deployment-env": "node tools/verify-deployment-env.mjs",
-    "lighthouse:web": "node tools/e2e/lighthouse.mjs"
+    "lighthouse:web": "node tools/e2e/lighthouse.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:architecture": "node tools/quality/check-architecture.mjs",
+    "check:docs": "node tools/quality/check-docs.mjs",
+    "check:db": "bash tools/quality/check-db.sh",
+    "verify:fast": "npm run typecheck && npm run check:architecture && npm run check:docs && npm run test:coverage",
+    "verify:full": "bash init.sh",
+    "quality:install": "npm install --prefix tools/quality --ignore-scripts --no-audit --no-fund",
+    "quality:lint": "node tools/quality/node_modules/eslint/bin/eslint.js --config tools/quality/eslint.config.mjs app components hooks lib constants types",
+    "quality:format": "node tools/quality/node_modules/prettier/bin/prettier.cjs --check tools/quality/package.json",
+    "quality:deps": "tools/quality/node_modules/.bin/depcruise --config tools/quality/dependency-cruiser.cjs app components hooks lib constants types",
+    "quality:dead": "tools/quality/node_modules/.bin/knip --config tools/quality/knip.json --no-progress",
+    "quality:property": "vitest run --config tools/quality/vitest.config.ts",
+    "quality:mutation": "tools/quality/node_modules/.bin/stryker run tools/quality/stryker.config.mjs",
+    "quality:visual": "playwright test tests/e2e/visual-regression.spec.ts"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

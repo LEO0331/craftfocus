@@ -1,6 +1,6 @@
 import { LOCAL_USER_ID } from '@/lib/data-mode';
 import type { Database } from '@/types/database';
-import type { FocusMode, FocusStatus, RoomType } from '@/types/models';
+import type { FocusDuration, FocusMode, FocusStatus, RoomType } from '@/types/models';
 
 export const LOCAL_DATABASE_NAME = 'craftfocus-local-demo';
 export const LOCAL_DATABASE_VERSION = 2;
@@ -14,16 +14,19 @@ export interface LocalWallet { id: string; seeds_balance: number }
 export interface LocalInventory { id: string; quantity: number; updated_at: string }
 export interface LocalRoom { id: string; room_type: RoomType }
 export interface LocalPlacement { id: string; item_id: string; anchor_id: string }
-export interface LocalFocusRun {
+type LocalFocusBase = {
   id: string;
   started_at: number;
-  finished_at: number | null;
-  duration_minutes: number;
+  duration_minutes: FocusDuration;
   mode: FocusMode;
-  status: FocusStatus | null;
-  reward_coins: number | null;
-  interrupted?: true;
-}
+};
+
+// Discriminate on existing persisted fields; no IndexedDB or backup migration.
+export type LocalFocusRun = LocalFocusBase & (
+  | { finished_at: null; status: null; reward_coins: null; interrupted?: never }
+  | { finished_at: number; status: FocusStatus; reward_coins: number; interrupted?: never }
+  | { finished_at: number; status: 'given_up'; reward_coins: 0; interrupted: true }
+);
 
 export function localInitialRecords(): Record<LocalStore, object[]> {
   const now = new Date().toISOString();

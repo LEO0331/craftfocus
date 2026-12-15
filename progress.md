@@ -326,3 +326,8 @@ Evidence:
 - `npm run e2e:build` passed after API review changes.
 - `npm run test:e2e` passed: 2 passed / 2 skipped credential-gated specs.
 - README/API doc links resolved.
+
+
+## Agent-readiness engineering branch (2026-12-15)
+
+Implemented initial executable verification, focus state types, deterministic fuzzing, and operational event seam. GitHub MCP edits only; no local package installation or test execution available. Review CI on the branch before merging. Repository branch protection requires administrator configuration.

@@ -1,24 +1,12 @@
 #!/bin/bash
-set -e
-
-echo "=== Harness Initialization ==="
-
-echo "=== npx tsc --noEmit ==="
-npx tsc --noEmit
-
-echo "=== npm test ==="
-npm test
-
-echo "=== npm run e2e:build ==="
-npm run e2e:build
-
-echo "=== npm run test:e2e ==="
+set -euo pipefail
+cd "$(dirname "$0")"
+export EXPO_PUBLIC_DATA_MODE="${EXPO_PUBLIC_DATA_MODE:-local}"
+npm run verify:fast
 npm run test:e2e
-
-echo "=== Verification Complete ==="
-echo ""
-echo "Next steps:"
-echo "1. Read feature_list.json to see current feature state"
-echo "2. Pick ONE unfinished feature to work on"
-echo "3. Implement only that feature"
-echo "4. Re-run verification before claiming done"
+if [[ "${CRAFTFOCUS_DISPOSABLE_DB:-}" == "1" ]]; then
+  npm run check:db
+else
+  echo "Database verification NOT RUN: configure a disposable PostgreSQL database and set CRAFTFOCUS_DISPOSABLE_DB=1."
+  echo "This is a partial baseline, not equivalent to CI."
+fi
