@@ -54,11 +54,8 @@ jobs:
       - name: Verify patched Expo CLI tar compatibility
         run: node tools/verify-tar-compatibility.cjs
 
-      - name: Typecheck
-        run: npx tsc --noEmit
-
-      - name: Unit tests and coverage
-        run: npm run test:coverage
+      - name: Fast verification (types, architecture, docs, coverage)
+        run: npm run verify:fast
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -66,27 +63,10 @@ jobs:
       - name: Browser smoke tests
         run: npm run test:e2e
 
-      - name: Bootstrap disposable database
-        run: psql -v ON_ERROR_STOP=1 -f tests/database/bootstrap.sql
-
-      - name: Apply migrations in order
-        shell: bash
-        run: |
-          for migration in supabase/migrations/*.sql; do
-            psql -v ON_ERROR_STOP=1 -f "$migration"
-          done
-
-      - name: Database regression tests
-        run: psql -v ON_ERROR_STOP=1 -f tests/database/review_regressions.sql
-
-      - name: Storage quota tests
-        run: psql -v ON_ERROR_STOP=1 -f tests/database/review_storage_quota.sql
-
-      - name: Account deletion tests
-        run: psql -v ON_ERROR_STOP=1 -f tests/database/account_deletion.sql
-
-      - name: Database concurrency tests
-        run: psql -v ON_ERROR_STOP=1 -f tests/database/review_concurrency.sql
+      - name: Database verification (disposable PostgreSQL)
+        env:
+          CRAFTFOCUS_DISPOSABLE_DB: '1'
+        run: npm run check:db
 
   deploy:
     if: github.event_name != 'pull_request'

@@ -15,6 +15,17 @@ export type BuildTargetId =
   | 'floor_rug'
   | 'wall_frame';
 
+export type FocusDuration = 25 | 45 | 60;
+
+export function isFocusDuration(value: unknown): value is FocusDuration {
+  return value === 25 || value === 45 || value === 60;
+}
+
+export function parseFocusDuration(value: unknown): FocusDuration {
+  if (!isFocusDuration(value)) throw new Error('Invalid session payload');
+  return value;
+}
+
 export type FocusStatus = 'completed' | 'given_up';
 export type FocusMode = 'general' | 'crafting' | 'sewing';
 export type RoomType = 'bedroom' | 'gym';

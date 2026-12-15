@@ -1,3 +1,4 @@
+import { observeOperation } from '@/lib/observability';
 import { FOCUS_DURATIONS, FOCUS_MODES } from '@/constants/categories';
 import { ITEM_CATALOG_SEED } from '@/constants/itemCatalog';
 import { ROOM_ANCHORS } from '@/constants/roomLayout';
@@ -257,19 +258,21 @@ async function replaceRecords(records: Record<LocalStore, object[]>) {
 }
 
 export async function importLocalBackup(text: string): Promise<void> {
-  checkSize(text);
-  let input: unknown;
-  try {
-    input = JSON.parse(text);
-  } catch {
-    throw new LocalBackupError('invalid');
-  }
-  check(isRow(input) && hasKeys(input, ['format', 'version', 'records']) && input.format === BACKUP_FORMAT);
-  if (input.version !== BACKUP_VERSION) throw new LocalBackupError('version');
-  const records = decodeRecords(input.records);
-  validateGameplay(records);
-  await validateCrafts(records);
-  await replaceRecords(records);
+  return observeOperation('backup.import', 'local', async () => {
+    checkSize(text);
+    let input: unknown;
+    try {
+      input = JSON.parse(text);
+    } catch {
+      throw new LocalBackupError('invalid');
+    }
+    check(isRow(input) && hasKeys(input, ['format', 'version', 'records']) && input.format === BACKUP_FORMAT);
+    if (input.version !== BACKUP_VERSION) throw new LocalBackupError('version');
+    const records = decodeRecords(input.records);
+    validateGameplay(records);
+    await validateCrafts(records);
+    await replaceRecords(records);
+  });
 }
 
 export function resetLocalDemo(): Promise<void> {

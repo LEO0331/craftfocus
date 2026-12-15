@@ -50,7 +50,7 @@ alongside the repository rules below.
 
 - Auth/profile/session: `hooks/useAuth.tsx`, `hooks/useProfile.ts`, `app/auth/*`, `app/(tabs)/profile.tsx`
 - Focus economy: `app/(tabs)/focus.tsx`, `hooks/useFocusSession.ts`, `lib/focusRewards.ts`, Supabase reward RPC migrations
-- Crafts/claims: `app/(tabs)/crafts.tsx`, `app/crafts/*`, `lib/crafts.ts`, `lib/officialInventory.ts`
+- Crafts/claims: `app/(tabs)/crafts.tsx`, `app/crafts/*`, `lib/crafts.ts`, `lib/local/economy.ts`
 - Room/gallery: `app/(tabs)/room.tsx`, `components/IsometricRoom.tsx`, `components/CollectibleGalleryBoard.tsx`, room/gallery services
 - Supabase schema/RLS/RPC: `supabase/migrations/*`, `supabase/seed_*.sql`
 - Web/PWA/deploy: `public/*`, `.github/workflows/*`, Expo export settings
@@ -67,7 +67,8 @@ Full verification:
 Individual checks:
 
 ```bash
-npx tsc --noEmit
+npm run verify:fast
+npm run check:db # disposable migrated PostgreSQL only
 npm test
 npm run e2e:build
 npm run test:e2e
@@ -79,6 +80,10 @@ Notes:
 - `npm run test:e2e` has credential-gated specs that skip if E2E env vars are absent.
 - `npm run lighthouse:web` can be sensitive to local port/browser state; record the exact failure if it is environment-related.
 - Supabase-backed behavior must be verified against a configured project when changing RLS/RPC/claim/upload behavior.
+
+## Executable architecture checks
+
+Run `npm run check:architecture` and `npm run check:docs` before committing. New direct Supabase imports in presentation code and legacy economy APIs are prohibited; existing exceptions must be documented in the checker. See `docs/AGENT_READINESS.md` for optional tooling and verification prerequisites.
 
 ## Definition of Done
 

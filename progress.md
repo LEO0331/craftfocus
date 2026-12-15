@@ -326,3 +326,13 @@ Evidence:
 - `npm run e2e:build` passed after API review changes.
 - `npm run test:e2e` passed: 2 passed / 2 skipped credential-gated specs.
 - README/API doc links resolved.
+
+
+## Agent-readiness engineering branch (2026-12-15)
+
+Implemented initial executable verification, focus state types, deterministic fuzzing, and operational event seam. GitHub MCP edits only; no local package installation or test execution available. Review CI on the branch before merging. Repository branch protection requires administrator configuration.
+
+
+- PR #25 CI generated the tooling lockfile and real room visual baseline. Core checks: 127 tests passed, 7 browser tests passed; separate differential test exposed an official-claim RPC column ambiguity. Added an additive fix and retained the failing test as the regression gate. Hosted database unchanged.
+
+- PR #25 run 49449636985: all core checks and corrected differential test passed. Room comparison and actual gallery golden generation passed in 49449637067; locked tools and fast-check passed. Final commit adds reviewed gallery golden, fixes Stryker smoke config, removes temporary artifact emitter, and adds bounded economy model. Main/hosted Supabase unchanged. Staging project unavailable, admin branch protection not applied.

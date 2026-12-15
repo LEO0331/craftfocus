@@ -8,11 +8,18 @@ import {
   validateUsername,
 } from '@/lib/validation';
 
+// Reproducible PRNG; replay by setting CRAFTFOCUS_FUZZ_SEED.
+let randomState = Number(process.env.CRAFTFOCUS_FUZZ_SEED ?? 331) >>> 0;
+function random() {
+  randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+  return randomState / 0x100000000;
+}
+
 function randomString(len: number) {
   const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?/\\\'" \n\t';
   let out = '';
   for (let i = 0; i < len; i += 1) {
-    out += alphabet[Math.floor(Math.random() * alphabet.length)];
+    out += alphabet[Math.floor(random() * alphabet.length)];
   }
   return out;
 }
@@ -20,7 +27,7 @@ function randomString(len: number) {
 describe('validation fuzz smoke', () => {
   it('sanitizers and validators remain bounded under randomized inputs', () => {
     for (let i = 0; i < 250; i += 1) {
-      const raw = randomString(Math.floor(Math.random() * 120));
+      const raw = randomString(Math.floor(random() * 120));
       const normalized = raw.replace(/\s+/g, ' ').trim();
 
       if (normalized.length <= 20) {

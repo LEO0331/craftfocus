@@ -9,13 +9,13 @@ describe('getFocusReward', () => {
     expect(getFocusReward(60, 'completed')).toEqual({ coins: 75, seedsBalance: 75 });
   });
 
-  it('returns fallback reward for unknown completed duration', () => {
-    expect(getFocusReward(30, 'completed')).toEqual({ coins: 30, seedsBalance: 30 });
+  it('rejects unsupported durations instead of minting arbitrary rewards', () => {
+    expect(() => getFocusReward(30, 'completed')).toThrow('Invalid session payload');
   });
 
   it('returns the given-up reward after one minute', () => {
     expect(getFocusReward(25, 'given_up')).toEqual({ coins: 5, seedsBalance: 5 });
-    expect(getFocusReward(999, 'given_up', 60)).toEqual({ coins: 5, seedsBalance: 5 });
+    expect(() => getFocusReward(999, 'given_up', 60)).toThrow('Invalid session payload');
   });
 
   it('does not reward instant abandonment', () => {

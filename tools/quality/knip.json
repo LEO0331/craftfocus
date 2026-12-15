@@ -1,0 +1,24 @@
+{
+  "entry": [
+    "app/**/*.{ts,tsx}",
+    "tests/**/*.{ts,tsx}",
+    "supabase/functions/**/*.ts",
+    "tools/**/*.{js,mjs,cjs}",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
+  "project": [
+    "app/**/*.{ts,tsx}",
+    "components/**/*.{ts,tsx}",
+    "hooks/**/*.{ts,tsx}",
+    "lib/**/*.ts",
+    "constants/**/*.ts",
+    "types/**/*.ts"
+  ],
+  "ignore": [
+    "types/react-test-renderer.d.ts"
+  ],
+  "ignoreDependencies": [
+    "expo-router"
+  ]
+}

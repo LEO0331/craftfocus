@@ -53,6 +53,9 @@ jobs:
             --output=json --output=html \
             --output-path=./lighthouse-report
 
+      - name: Enforce initial performance budgets
+        run: node tools/quality/check-lighthouse.mjs
+
       - name: Run Lighthouse (PWA report, non-blocking)
         continue-on-error: true
         run: |
@@ -63,6 +66,7 @@ jobs:
             --output-path=./lighthouse-pwa-report
 
       - name: Upload Lighthouse artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-report

@@ -1,0 +1,29 @@
+name: Bounded TLA+ model check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'formal/**'
+      - '.github/workflows/formal-model.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  tlc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch pinned stable TLC release
+        run: |
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/tla2tools.jar" https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+          echo "bee4a54f3ee3d4afc347c3240ec2d9e93b075104  $RUNNER_TEMP/tla2tools.jar" | sha1sum -c -
+      - name: Verify focus and economy models
+        working-directory: formal
+        run: |
+          java -jar "$RUNNER_TEMP/tla2tools.jar" -workers 1 -config Focus.cfg Focus.tla
+          java -jar "$RUNNER_TEMP/tla2tools.jar" -workers 1 -config Economy.cfg Economy.tla

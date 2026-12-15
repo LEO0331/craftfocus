@@ -1,0 +1,96 @@
+name: Advanced engineering checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      generate_visual_baseline:
+        description: Generate reviewable Linux Chromium screenshot baseline instead of comparing it
+        type: boolean
+        default: false
+      mutation:
+        description: Run targeted mutation analysis
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'tools/quality/**'
+      - 'lib/**'
+      - 'tests/**'
+      - '.github/workflows/advanced-quality.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-property:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run quality:install
+      - run: npm run quality:lint
+      - run: npm run quality:format
+      - run: npm run quality:deps
+      - run: npm run quality:property
+      - name: Dead code inventory (initial baseline)
+        continue-on-error: true
+        run: npm run quality:dead
+      - name: Upload tooling lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-tooling-lock
+          path: tools/quality/package-lock.json
+          if-no-files-found: ignore
+      - name: Focus reward mutation smoke (initial score)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: tools/quality/node_modules/.bin/stryker run tools/quality/stryker.smoke.config.mjs
+      - name: Mutation analysis
+        if: github.event_name == 'workflow_dispatch' && inputs.mutation
+        run: npm run quality:mutation
+      - name: Mutation report
+        if: always() && (github.event_name == 'pull_request' || inputs.mutation)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: ignore
+
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      EXPO_PUBLIC_DATA_MODE: local
+      CRAFTFOCUS_VISUAL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Generate reviewed baseline (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_visual_baseline
+        run: npm run quality:visual -- --update-snapshots
+      - name: Compare committed baselines
+        if: github.event_name != 'workflow_dispatch' || !inputs.generate_visual_baseline
+        run: npm run quality:visual
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-evidence
+          path: |
+            tests/e2e/visual-regression.spec.ts-snapshots/
+            test-results/
+          if-no-files-found: ignore

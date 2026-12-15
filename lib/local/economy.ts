@@ -1,4 +1,4 @@
-import { FOCUS_DURATIONS, FOCUS_MODES } from '@/constants/categories';
+import { FOCUS_MODES } from '@/constants/categories';
 import { ITEM_CATALOG_SEED, OFFICIAL_ITEM_COST } from '@/constants/itemCatalog';
 import { ROOM_ANCHORS } from '@/constants/roomLayout';
 import { LOCAL_USER_ID } from '@/lib/data-mode';
@@ -8,7 +8,8 @@ import {
   type LocalFocusRun, type LocalInventory, type LocalPlacement, type LocalProfile,
   type LocalRoom, type LocalWallet,
 } from '@/lib/local/database';
-import type { AnimalId, FocusMode, FocusStatus, RoomType } from '@/types/models';
+import { isFocusDuration, type AnimalId, type FocusMode, type FocusStatus, type RoomType } from '@/types/models';
+import { localRuntime } from '@/lib/local/runtime';
 
 function getWallet(tx: IDBTransaction): Promise<LocalWallet> {
   return request(tx.objectStore('wallet').get(LOCAL_USER_ID));
@@ -30,13 +31,13 @@ export function listLocalSessions(): Promise<FinalizedFocusRun[]> {
 }
 
 export function startLocalFocusSession(durationMinutes: number, mode: FocusMode): Promise<string> {
-  if (!FOCUS_DURATIONS.some((duration) => duration === durationMinutes) || !FOCUS_MODES.includes(mode)) {
+  if (!isFocusDuration(durationMinutes) || !FOCUS_MODES.includes(mode)) {
     throw new Error('Invalid session payload');
   }
   return withLocalTransaction(['sessions'], 'readwrite', async (tx) => {
     const sessions = tx.objectStore('sessions');
     const previous: LocalFocusRun[] = await request(sessions.getAll());
-    const now = Date.now();
+    const now = localRuntime.now();
     for (const run of previous) {
       if (run.finished_at === null) {
         await request(sessions.put({
@@ -44,7 +45,7 @@ export function startLocalFocusSession(durationMinutes: number, mode: FocusMode)
         } satisfies LocalFocusRun));
       }
     }
-    const id = crypto.randomUUID();
+    const id = localRuntime.id();
     await request(sessions.add({
       id, started_at: now, finished_at: null, duration_minutes: durationMinutes,
       mode, status: null, reward_coins: null,
@@ -53,7 +54,7 @@ export function startLocalFocusSession(durationMinutes: number, mode: FocusMode)
   });
 }
 
-export function finishLocalFocusSession(id: string, status: FocusStatus, stoppedAt = Date.now()) {
+export function finishLocalFocusSession(id: string, status: FocusStatus, stoppedAt = localRuntime.now()) {
   if (status !== 'given_up' && status !== 'completed') throw new Error('Invalid session status');
   return withLocalTransaction(['sessions', 'wallet', 'animals'], 'readwrite', async (tx) => {
     const sessions = tx.objectStore('sessions');
@@ -64,7 +65,7 @@ export function finishLocalFocusSession(id: string, status: FocusStatus, stopped
       return { coins: run.reward_coins ?? 0, seedsBalance: wallet.seeds_balance };
     }
 
-    const finishedAt = Math.max(run.started_at, Math.min(Date.now(), stoppedAt));
+    const finishedAt = Math.max(run.started_at, Math.min(localRuntime.now(), stoppedAt));
     const elapsedSeconds = (finishedAt - run.started_at) / 1000;
     if (status === 'completed' && elapsedSeconds < run.duration_minutes * 60) {
       throw new Error('Focus session is not complete');
@@ -145,7 +146,7 @@ export function placeLocalInventory(input: { roomId: string; itemId: string; anc
     if (await request(placements.index('by_anchor').getKey(input.anchorId))) throw new Error('Room anchor is occupied');
     await changeInventory(tx, input.itemId, -1);
     await request(placements.add({
-      id: crypto.randomUUID(), item_id: input.itemId, anchor_id: input.anchorId,
+      id: localRuntime.id(), item_id: input.itemId, anchor_id: input.anchorId,
     } satisfies LocalPlacement));
   });
 }
