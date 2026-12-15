@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@stryker-mutator/core": "9.5.0",
+    "@stryker-mutator/core": "9.6.1",
     "dependency-cruiser": "16.10.4",
     "eslint": "9.39.1",
     "fast-check": "4.3.0",
