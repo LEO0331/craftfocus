@@ -35,8 +35,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run quality:install
-      - name: Capture public dependency lock for initial review
-        run: node tools/quality/emit-bootstrap-artifact.mjs LOCK tools/quality/package-lock.json
       - run: npm run quality:lint
       - run: npm run quality:format
       - run: npm run quality:deps
@@ -51,11 +49,15 @@ jobs:
           name: quality-tooling-lock
           path: tools/quality/package-lock.json
           if-no-files-found: ignore
+      - name: Focus reward mutation smoke (initial score)
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        run: npm run quality:mutation -- --mutate lib/focusRewards.ts --commandRunner.command 'npm test -- tests/unit/focusRewards.test.ts'
       - name: Mutation analysis
         if: github.event_name == 'workflow_dispatch' && inputs.mutation
         run: npm run quality:mutation
       - name: Mutation report
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.mutation
+        if: always() && (github.event_name == 'pull_request' || inputs.mutation)
         uses: actions/upload-artifact@v4
         with:
           name: mutation-report
@@ -84,11 +86,12 @@ jobs:
         run: |
           set -eu
           snapshot_dir=tests/e2e/visual-regression.spec.ts-snapshots
-          if [[ "$GENERATE" == true ]] || ! compgen -G "$snapshot_dir/*.png" > /dev/null; then
+          if [[ "$GENERATE" == true ]]; then
             npm run quality:visual -- --update-snapshots
-            for image in "$snapshot_dir"/*.png; do
-              node tools/quality/emit-bootstrap-artifact.mjs VISUAL "$image"
-            done
+          elif [[ ! -f "$snapshot_dir/gallery-chromium-linux.png" ]]; then
+            npm run quality:visual -- --grep 'room appearance'
+            npm run quality:visual -- --grep 'gallery appearance' --update-snapshots
+            node tools/quality/emit-bootstrap-artifact.mjs VISUAL "$snapshot_dir/gallery-chromium-linux.png"
           else
             npm run quality:visual
           fi

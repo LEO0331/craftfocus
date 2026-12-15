@@ -331,3 +331,6 @@ Evidence:
 ## Agent-readiness engineering branch (2026-12-15)
 
 Implemented initial executable verification, focus state types, deterministic fuzzing, and operational event seam. GitHub MCP edits only; no local package installation or test execution available. Review CI on the branch before merging. Repository branch protection requires administrator configuration.
+
+
+- PR #25 CI generated the tooling lockfile and real room visual baseline. Core checks: 127 tests passed, 7 browser tests passed; separate differential test exposed an official-claim RPC column ambiguity. Added an additive fix and retained the failing test as the regression gate. Hosted database unchanged.

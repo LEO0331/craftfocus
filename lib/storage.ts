@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { observeOperation } from '@/lib/observability';
 import { isLocalMode } from '@/lib/data-mode';
 
 /**
@@ -94,20 +95,22 @@ export async function validateImageBlob(blob: Blob): Promise<void> {
 
 export const storageAdapter: StorageAdapter = {
   async uploadImage({ bucket, path, uri, upsert = true }) {
-    if (isLocalMode) throw new Error('Image uploads require Online Mode.');
-    const blob = await readImageBlob(uri);
-
-    const { error } = await supabase.storage.from(bucket).upload(path, blob, {
-      upsert,
-      contentType: blob.type || 'image/jpeg',
+    return observeOperation('storage.upload', isLocalMode ? 'local' : 'online', async () => {
+      if (isLocalMode) throw new Error('Image uploads require Online Mode.');
+      const blob = await readImageBlob(uri);
+  
+      const { error } = await supabase.storage.from(bucket).upload(path, blob, {
+        upsert,
+        contentType: blob.type || 'image/jpeg',
+      });
+  
+      if (error) {
+        throw error;
+      }
+  
+      const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+      return data.publicUrl;
     });
-
-    if (error) {
-      throw error;
-    }
-
-    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-    return data.publicUrl;
   },
   async removeImages(bucket, paths) {
     if (isLocalMode) throw new Error('Image removal requires Online Mode.');

@@ -21,7 +21,7 @@ const directClientExceptions = new Set([
 ]);
 const protectedTables = new Set(['user_wallets', 'user_inventory', 'focus_session_runs',
   'focus_sessions', 'room_placements', 'listing_claims', 'custom_collectibles', 'user_items', 'room_items']);
-const legacyTables = new Set(['user_items', 'room_items']);
+const legacyTables = new Set(['user_items', 'room_items', 'exchange_requests']);
 function stringValue(node) {
   return node && ts.isStringLiteralLike(node) ? node.text : undefined;
 }

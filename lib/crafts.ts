@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { observeOperation } from '@/lib/observability';
 import type { TableRow } from '@/types/database';
 import { sanitizeText } from '@/lib/validation';
 import { API_LIMITS, mutationError, normalizeListLimit } from '@/lib/api';
@@ -257,19 +258,23 @@ export async function getCraftPostDetail(postId: string, currentUserId?: string)
 }
 
 export async function claimListingWithSeeds(listingId: string) {
-  requireOnlineCrafts();
-  const { error } = await supabase.rpc('claim_listing_with_seeds', { p_listing_id: listingId });
-  if (error) {
-    throw mutationError('Listing claim failed', error);
-  }
+  return observeOperation('claim.listing', isLocalMode ? 'local' : 'online', async () => {
+    requireOnlineCrafts();
+    const { error } = await supabase.rpc('claim_listing_with_seeds', { p_listing_id: listingId });
+    if (error) {
+      throw mutationError('Listing claim failed', error);
+    }
+  });
 }
 
 export async function claimOfficialInventoryItem(itemId: string) {
-  if (isLocalMode) return claimLocalOfficialItem(itemId);
-  const { error } = await supabase.rpc('claim_official_inventory_item_v2', { p_item_id: itemId });
-  if (error) {
-    throw mutationError('Official claim failed', error);
-  }
+  return observeOperation('claim.official', isLocalMode ? 'local' : 'online', async () => {
+    if (isLocalMode) return claimLocalOfficialItem(itemId);
+    const { error } = await supabase.rpc('claim_official_inventory_item_v2', { p_item_id: itemId });
+    if (error) {
+      throw mutationError('Official claim failed', error);
+    }
+  });
 }
 
 export async function setPostLike(postId: string, userId: string, liked: boolean) {
