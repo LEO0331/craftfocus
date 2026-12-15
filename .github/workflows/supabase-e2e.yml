@@ -26,6 +26,9 @@ jobs:
           set -eu
           test "$STAGING_ALLOWED" = true
           test -n "$EXPO_PUBLIC_SUPABASE_URL"
+          case "$EXPO_PUBLIC_SUPABASE_URL" in
+            *dotbjffrepidvlmokhgl*) echo "Refusing the existing CraftFocus hosted project"; exit 1;;
+          esac
           test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY"
           test -n "$E2E_EMAIL"
           test -n "$E2E_PASSWORD"

@@ -52,7 +52,7 @@ jobs:
       - name: Focus reward mutation smoke (initial score)
         if: github.event_name == 'pull_request'
         continue-on-error: true
-        run: npm run quality:mutation -- --mutate lib/focusRewards.ts --commandRunner.command 'npm test -- tests/unit/focusRewards.test.ts'
+        run: tools/quality/node_modules/.bin/stryker run tools/quality/stryker.smoke.config.mjs
       - name: Mutation analysis
         if: github.event_name == 'workflow_dispatch' && inputs.mutation
         run: npm run quality:mutation
@@ -80,21 +80,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Compare or generate initial baseline
-        env:
-          GENERATE: ${{ inputs.generate_visual_baseline }}
-        run: |
-          set -eu
-          snapshot_dir=tests/e2e/visual-regression.spec.ts-snapshots
-          if [[ "$GENERATE" == true ]]; then
-            npm run quality:visual -- --update-snapshots
-          elif [[ ! -f "$snapshot_dir/gallery-chromium-linux.png" ]]; then
-            npm run quality:visual -- --grep 'room appearance'
-            npm run quality:visual -- --grep 'gallery appearance' --update-snapshots
-            node tools/quality/emit-bootstrap-artifact.mjs VISUAL "$snapshot_dir/gallery-chromium-linux.png"
-          else
-            npm run quality:visual
-          fi
+      - name: Generate reviewed baseline (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.generate_visual_baseline
+        run: npm run quality:visual -- --update-snapshots
+      - name: Compare committed baselines
+        if: github.event_name != 'workflow_dispatch' || !inputs.generate_visual_baseline
+        run: npm run quality:visual
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,7 +9,7 @@
         "feat-019"
       ],
       "status": "in_progress",
-      "evidence": "2026-12-15: draft PR #25. Initial advanced CI passed ESLint, dependency rules and fast-check; initial visual typing error fixed; full verification, golden baseline and administrator ruleset activation pending. See docs/AGENT_READINESS.md."
+      "evidence": "2026-12-15: draft PR #25. Core run 49449636985 passed 127 tests, 7 browser tests, database suite, RPC contract and differential test after fixing an actual official-claim RPC defect. Locked toolchain, fast-check, room and gallery goldens, Lighthouse floors verified. Final smoke mutation/TLC checks pending; staging and administrator branch gate remain prerequisites. See docs/AGENT_READINESS.md."
     },
     {
       "id": "feat-021",
