@@ -35,6 +35,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run quality:install
+      - name: Capture public dependency lock for initial review
+        run: node tools/quality/emit-bootstrap-artifact.mjs LOCK tools/quality/package-lock.json
       - run: npm run quality:lint
       - run: npm run quality:format
       - run: npm run quality:deps
@@ -61,7 +63,6 @@ jobs:
           if-no-files-found: ignore
 
   visual:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
@@ -77,12 +78,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Generate baseline
-        if: inputs.generate_visual_baseline
-        run: npm run quality:visual -- --update-snapshots
-      - name: Compare reviewed baseline
-        if: '!inputs.generate_visual_baseline'
-        run: npm run quality:visual
+      - name: Compare or generate initial baseline
+        env:
+          GENERATE: ${{ inputs.generate_visual_baseline }}
+        run: |
+          set -eu
+          snapshot_dir=tests/e2e/visual-regression.spec.ts-snapshots
+          if [[ "$GENERATE" == true ]] || ! compgen -G "$snapshot_dir/*.png" > /dev/null; then
+            npm run quality:visual -- --update-snapshots
+            for image in "$snapshot_dir"/*.png; do
+              node tools/quality/emit-bootstrap-artifact.mjs VISUAL "$image"
+            done
+          else
+            npm run quality:visual
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

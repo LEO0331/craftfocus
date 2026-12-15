@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-022",
+      "name": "Agent-readiness engineering safeguards",
+      "description": "Executable architecture and domain constraints, reproducible quality tools, model and differential tests, staged online and visual verification, operational events and bounded formal model.",
+      "dependencies": [
+        "feat-018",
+        "feat-019"
+      ],
+      "status": "in_progress",
+      "evidence": "2026-12-15: draft PR #25. Initial advanced CI passed ESLint, dependency rules and fast-check; initial visual typing error fixed; full verification, golden baseline and administrator ruleset activation pending. See docs/AGENT_READINESS.md."
+    },
+    {
       "id": "feat-021",
       "name": "Dependabot glob alerts 47 and 48",
       "description": "Patch glob cancellation and ignore-pattern denial-of-service advisories while preserving legacy glob consumers and Expo SDK 54 behavior.",
@@ -20,7 +31,9 @@
       "id": "feat-019",
       "name": "Security audit follow-up",
       "description": "Harden admin RPC privileges, listing and comment writes, Storage quotas and image privacy, account deletion, and CI permissions.",
-      "dependencies": ["feat-018"],
+      "dependencies": [
+        "feat-018"
+      ],
       "status": "done",
       "evidence": "2026-11-25: implementation and local verification recorded in progress.md. Hosted migration and authenticated account-deletion Edge Function deployment are required before releasing the Supabase-mode client. Toolchain advisories and account-deletion retention limits are documented."
     },
@@ -36,7 +49,9 @@
       "id": "feat-017",
       "name": "Applicable dependency security updates",
       "description": "Review actual dependency exposure and patch compatible app/build/test packages while documenting toolchain findings that remain.",
-      "dependencies": ["feat-014"],
+      "dependencies": [
+        "feat-014"
+      ],
       "status": "done",
       "evidence": "2026-11-02: compatible updates remove all high/critical npm audit findings (41 affected nodes reduced to 29). Clean npm ci/postinstall, TypeScript, 77 unit tests, large malformed navigation query regression, web export and 3 browser smoke tests passed; 2 authenticated specs skipped. Expo local dependency-map check passed offline. See docs/DEPENDENCY_SECURITY_REVIEW.md for the 3 retained build-time advisory packages and GitHub alert access limits."
     },
@@ -44,7 +59,9 @@
       "id": "feat-016",
       "name": "Daily Supabase database health check",
       "description": "Run a small read-only GitHub Actions database health check daily to reduce free-tier inactivity pausing and surface backend failures.",
-      "dependencies": ["feat-015"],
+      "dependencies": [
+        "feat-015"
+      ],
       "status": "done",
       "evidence": "2026-10-08: daily/manual GitHub Actions workflow performs three bounded read-only item_catalog requests at 09:17 Asia/Taipei using existing public repository secrets, with timeouts, retries, and response validation. YAML/Bash checks, 10 mocked execution scenarios, TypeScript, and 23 unit files / 77 tests passed. README records activation and schedule/pausing limits. Changes are local; live GitHub/Supabase execution remains to be verified after the workflow reaches the default branch."
     },
@@ -52,7 +69,10 @@
       "id": "feat-015",
       "name": "Paused Supabase project recovery",
       "description": "Resume the existing CraftFocus backend and verify Auth, schema compatibility, and GitHub Pages deployment without replacing stored data.",
-      "dependencies": ["feat-008", "feat-014"],
+      "dependencies": [
+        "feat-008",
+        "feat-014"
+      ],
       "status": "done",
       "evidence": "2026-10-02: resumed existing project dotbjffrepidvlmokhgl through the authenticated dashboard, preserving database and storage. Dashboard reports Healthy; DNS resolves; the deployed public key passes Auth health and schema-contract preflight. Pages run 36961278649 attempt 2 passed quality and deployment. URL, keys, schema, and auth settings unchanged. Recovery runbook now checks paused state before replacement."
     },
@@ -60,7 +80,9 @@
       "id": "feat-014",
       "name": "Blocked URI decoder and image-size security updates",
       "description": "Resolve the two reported Dependabot jobs using patched packages while preserving Expo SDK 54 consumer compatibility.",
-      "dependencies": ["feat-013"],
+      "dependencies": [
+        "feat-013"
+      ],
       "status": "done",
       "evidence": "2026-10-02: overrides resolve decode-uri-component 0.5.0 and image-size 2.0.4. Guarded postinstall patches adapt query-string's default import and Metro's file-backed image read. Clean npm ci, TypeScript, 23 unit files / 77 tests, consumer regressions on Node 20, Expo compatibility, web export, and 3 browser smoke tests passed (2 credential-gated skips). Audit contains neither target finding; 4 unrelated high advisories remain."
     },
@@ -172,7 +194,10 @@
       "id": "feat-011",
       "name": "Cozy room and themed collectible artwork",
       "description": "Refine the isometric scene and match collectible miniatures, inventory cards, and gallery frames to bedroom and gym themes.",
-      "dependencies": ["feat-009", "feat-010"],
+      "dependencies": [
+        "feat-009",
+        "feat-010"
+      ],
       "status": "done",
       "evidence": "Original 16x16 artwork for 12 existing inventory IDs, contextual palettes, and larger inventory previews. Preserved ownership and placement IDs; corrected small-screen anchor hit areas. TypeScript, 71 unit tests, 21-route export, and local browser fixture checks of both themes at 1200/390/320px passed. Live authenticated and native-device verification remain outstanding."
     },
@@ -180,7 +205,10 @@
       "id": "feat-012",
       "name": "Social feed and release gate hardening",
       "description": "Bound public engagement reads and require tests plus remote schema compatibility before GitHub Pages deployment.",
-      "dependencies": ["feat-007", "feat-008"],
+      "dependencies": [
+        "feat-007",
+        "feat-008"
+      ],
       "status": "done",
       "evidence": "Feed engagement now uses a bounded aggregate RPC; server constraints and an atomic 100-comments-per-hour account quota protect public UGC. Deploy CI runs typecheck, unit/browser tests, fresh migrations, database regressions/concurrency, and blocks an outdated remote schema contract. TypeScript, 73 unit tests, 3 browser smoke tests, fresh PostgreSQL migrations/regressions/concurrency, and Pages deployment #87 passed; authenticated E2E remains credential-gated."
     }

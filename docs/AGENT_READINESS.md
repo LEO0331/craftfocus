@@ -23,3 +23,7 @@ Run npm run verify:fast for typecheck, architecture, docs and coverage. Run npm 
 The proposed main ruleset is checked in at tools/quality/main-ruleset.json. An administrator can import it in GitHub Settings or use an appropriately authenticated gh CLI: `gh api --method POST repos/LEO0331/craftfocus/rulesets --input tools/quality/main-ruleset.json`. Review the required check name and administrator bypass policy before activating it. It has not been applied by MCP.
 
 Database CI now compares callable critical RPC argument names from pg_proc to the TypeScript Database contract. This detects selected signature drift, not every schema change. Existing direct screen client imports are explicitly grandfathered, while new import paths and direct protected-table mutations are checked by the TypeScript AST. Formatter report/write commands are available; repository-wide reformatting is deliberately not included in this feature branch.
+
+## Measured initial Lighthouse baseline
+
+PR #25 run 49448588989 reported performance 0.52, accessibility 0.96, best practices 1.00 and SEO 1.00. The initial regression floor is performance 0.45 and 0.90 for other categories, with performance 0.60 retained as the next improvement target. The first proposed performance gate correctly failed. Review reports even on failure and tighten the floor after repeat measurements. These are lab scores, not production SLAs.

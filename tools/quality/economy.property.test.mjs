@@ -6,7 +6,7 @@ import { sanitizeText } from '../../lib/validation.ts';
 const options = { seed: Number(process.env.CRAFTFOCUS_FUZZ_SEED ?? 331), numRuns: 500 };
 describe('domain properties', () => {
   it('only supported durations mint their canonical reward', () => {
-    fc.assert(fc.property(fc.integer({ min: -10000, max: 10000 }), (duration) => {
+    fc.assert(fc.property(fc.oneof(fc.constantFrom(25, 45, 60), fc.integer({ min: -10000, max: 10000 })), (duration) => {
       const expected = new Map([[25, 25], [45, 50], [60, 75]]).get(duration);
       if (expected === undefined) expect(() => getFocusReward(duration, 'completed')).toThrow();
       else expect(getFocusReward(duration, 'completed').coins).toBe(expected);
