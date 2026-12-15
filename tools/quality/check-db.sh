@@ -11,4 +11,5 @@ for test in review_regressions review_storage_quota account_deletion review_conc
   psql -v ON_ERROR_STOP=1 -f "tests/database/$test.sql"
 done
 
+node tools/quality/check-db-contract.mjs
 CRAFTFOCUS_DB_CONTRACT=1 npm test -- tests/unit/economyDifferential.test.ts

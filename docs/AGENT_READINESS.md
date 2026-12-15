@@ -17,3 +17,9 @@ Run npm run verify:fast for typecheck, architecture, docs and coverage. Run npm 
 - Schema contract: SQL checks run in CI. To compare generated RPC argument names, use a configured local Supabase CLI, generate types with `supabase gen types typescript --local > /tmp/craftfocus-generated.ts`, then run `node tools/quality/check-schema-types.mjs /tmp/craftfocus-generated.ts`. The legacy overloaded RPC may require removing the retired overload from the generated contract after review; this check intentionally fails on ambiguous generated signatures.
 - Lighthouse budgets are initial conservative floors, not measured SLAs. Review actual CI results before making them required merge gates.
 - Formal methods evaluation: focus session safety is a good bounded model candidate; use TLC on the sample model under formal/. This is a specification of the protocol, not proof of the application. Property and real concurrency tests remain the priority.
+
+## Incremental enforcement
+
+The proposed main ruleset is checked in at tools/quality/main-ruleset.json. An administrator can import it in GitHub Settings or use an appropriately authenticated gh CLI: `gh api --method POST repos/LEO0331/craftfocus/rulesets --input tools/quality/main-ruleset.json`. Review the required check name and administrator bypass policy before activating it. It has not been applied by MCP.
+
+Database CI now compares callable critical RPC argument names from pg_proc to the TypeScript Database contract. This detects selected signature drift, not every schema change. Existing direct screen client imports are explicitly grandfathered, while new import paths and direct protected-table mutations are checked by the TypeScript AST. Formatter report/write commands are available; repository-wide reformatting is deliberately not included in this feature branch.

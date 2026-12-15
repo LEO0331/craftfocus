@@ -28,7 +28,9 @@
     "quality:dead": "tools/quality/node_modules/.bin/knip --config tools/quality/knip.json --no-progress",
     "quality:property": "vitest run --config tools/quality/vitest.config.mjs",
     "quality:mutation": "tools/quality/node_modules/.bin/stryker run tools/quality/stryker.config.mjs",
-    "quality:visual": "playwright test tests/e2e/visual-regression.spec.ts"
+    "quality:visual": "playwright test tests/e2e/visual-regression.spec.ts",
+    "quality:format:write": "node tools/quality/node_modules/prettier/bin/prettier.cjs --write 'app/**/*.{ts,tsx}' 'components/**/*.{ts,tsx}' 'hooks/**/*.{ts,tsx}' 'lib/**/*.ts' 'types/**/*.ts'",
+    "quality:format:report": "node tools/quality/node_modules/prettier/bin/prettier.cjs --list-different 'app/**/*.{ts,tsx}' 'components/**/*.{ts,tsx}' 'hooks/**/*.{ts,tsx}' 'lib/**/*.ts' 'types/**/*.ts'"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",

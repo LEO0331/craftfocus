@@ -21,10 +21,10 @@ export function useFocusSession() {
     if (!player?.id) throw new Error('You must be logged in to start focus sessions.');
     const duration = parseFocusDuration(durationMinutes);
     return observeOperation('focus.started', isLocalMode ? 'local' : 'online', async () => {
-    if (isLocalMode) return startLocalFocusSession(duration, mode);
-    const { data, error } = await supabase.rpc('start_focus_session', {
-      p_duration_minutes: duration,
-      p_mode: mode,
+      if (isLocalMode) return startLocalFocusSession(duration, mode);
+      const { data, error } = await supabase.rpc('start_focus_session', {
+        p_duration_minutes: duration,
+        p_mode: mode,
     });
     if (error) throw error;
     if (!data) throw new Error('The server did not start a focus session.');
@@ -38,10 +38,10 @@ export function useFocusSession() {
     setIsSaving(true);
     try {
       return await observeOperation('focus.finalized', isLocalMode ? 'local' : 'online', async () => {
-      if (isLocalMode) return await finishLocalFocusSession(input.sessionId, input.status, input.stoppedAt);
-      const { data, error } = await supabase.rpc('award_seeds_for_session', {
-        p_session_id: input.sessionId,
-        p_status: input.status,
+        if (isLocalMode) return await finishLocalFocusSession(input.sessionId, input.status, input.stoppedAt);
+        const { data, error } = await supabase.rpc('award_seeds_for_session', {
+          p_session_id: input.sessionId,
+          p_status: input.status,
       });
       if (error) throw error;
 
