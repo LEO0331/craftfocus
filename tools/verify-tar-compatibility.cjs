@@ -8,7 +8,7 @@ const { createRequire } = require('node:module');
 async function main() {
   const expoRequire = createRequire(require.resolve('expo/package.json'));
   const cliRequire = createRequire(expoRequire.resolve('@expo/cli/package.json'));
-  assert.equal(cliRequire('tar/package.json').version, '8.0.4');
+  assert.equal(cliRequire('tar/package.json').version, '8.2.4');
   const { create, extract } = cliRequire('tar');
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'craftfocus-tar-'));
   try {
