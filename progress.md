@@ -2,9 +2,16 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-01 Asia/Taipei
-**Active Feature:** none
+**Last Updated:** 2027-01-01 Asia/Taipei
+**Active Feature:** feat-023 - Dependabot PR #31 CI recovery
 **Last Completed Feature:** feat-021 - Dependabot glob alerts 47 and 48
+
+## 2027-01-01 Dependabot PR #31 CI recovery (feat-023)
+
+- Both Pages and Lighthouse CI failed at `npm ci` on PR #31: PR #29 had upgraded Expo alone to SDK 58 while the app, peer dependencies, and compatibility patches still target SDK 54. The last green Pages and Lighthouse runs were 52413945579 and 52413945772 at d76d4a7.
+- Restore the SDK 54 manifest and lockfile graph from d76d4a7, keeping the intervening ua-parser-js 1.0.42 update and PR #31's @isaacs/nonrecursive-glob-match 1.1.15. Preserve the preceding vite and node-forge updates. Override tar to 8.2.4 and update the existing exact Expo CLI tar compatibility check rather than reintroducing the older tar version.
+- Regenerated the lockfile with npm; clean install including postinstall compatibility patches and the tar create/extract test passed locally on Node 22.24.0 (CI major) and Node 24. npm audit does not report tar, ua-parser-js, or @isaacs/nonrecursive-glob-match; other advisories remain (including js-yaml and ws) and are outside this PR's scoped recovery.
+- The MCP workspace only contains the manifest, lockfile, and two compatibility scripts, not the full app checkout. Full architecture/docs/type/coverage, browser, database, and Lighthouse verification must run on GitHub Actions for this PR; no application, database, or workflow changes were made.
 
 ## 2026-12-01 Dependabot glob alerts 47 and 48 (feat-021)
 

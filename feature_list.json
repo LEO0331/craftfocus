@@ -1,6 +1,17 @@
 {
   "features": [
     {
+      "id": "feat-023",
+      "name": "Dependabot PR #31 CI recovery",
+      "description": "Restore the proven Expo SDK 54 dependency graph after the partial SDK 58 upgrade while retaining targeted dependency security updates.",
+      "dependencies": [
+        "feat-017",
+        "feat-021"
+      ],
+      "status": "in_progress",
+      "evidence": "2027-01-01: npm regenerated the lockfile; clean npm ci/postinstall and actual Expo CLI tar create/extract passed locally under Node 22 and 24. PR #31 retains @isaacs/nonrecursive-glob-match 1.1.15 and ua-parser-js 1.0.42; tar updated to 8.2.4. Full PR Actions verification pending; see progress.md."
+    },
+    {
       "id": "feat-022",
       "name": "Agent-readiness engineering safeguards",
       "description": "Executable architecture and domain constraints, reproducible quality tools, model and differential tests, staged online and visual verification, operational events and bounded formal model.",
